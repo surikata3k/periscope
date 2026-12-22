@@ -79,5 +79,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = "${{ github.ref_name }}"
-          $pre = if ($tag -match '-') { '--prerelease' } else { '' }
-          gh release create $tag dist/* --title "Periscope ${{ steps.version.outputs.version }}" --generate-notes --verify-tag $pre
+          $args = @($tag) + (Get-ChildItem dist -File).FullName + @('--title', "Periscope ${{ steps.version.outputs.version }}", '--generate-notes', '--verify-tag')
+          if ($tag -match '-') { $args += '--prerelease' }
+          gh release create @args
