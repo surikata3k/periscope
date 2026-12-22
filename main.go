@@ -43,7 +43,7 @@ const (
 	appName    = "Periscope"
 	appID      = "com.surikata3k.periscope"
 	repository = "surikata3k/periscope"
-	homepage   = "https://surikata3k.github.io/periscope/"
+	homepage   = "https://surikata3k.com/periscope/"
 
 	// minimizedFlag is passed when Windows launches the app at sign-in.
 	minimizedFlag = "--minimized"

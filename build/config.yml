@@ -10,7 +10,7 @@ info:
   productIdentifier: "com.surikata3k.periscope" # The unique product identifier
   description: "Network toolkit that lives in your system tray" # The application description
   copyright: "© 2026 surikata3k" # Copyright text
-  comments: "https://surikata3k.github.io/periscope/" # Comments
+  comments: "https://surikata3k.com/periscope/" # Comments
   version: "0.1.0" # The application version
   # cfBundleIconName: "appicon" # The macOS icon name in Assets.car icon bundles (optional)
   #                               # Should match the name of your .icon file without the extension

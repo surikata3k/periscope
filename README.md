@@ -6,7 +6,7 @@
 
 <p align="center">
   A network toolkit for Windows that lives in your system tray.<br>
-  <a href="https://surikata3k.github.io/periscope/">Website</a> ·
+  <a href="https://surikata3k.com/periscope/">Website</a> ·
   <a href="https://github.com/surikata3k/periscope/releases/latest/download/Periscope-Setup.exe">Download</a> ·
   <a href="https://github.com/surikata3k/periscope/releases">Releases</a>
 </p>
