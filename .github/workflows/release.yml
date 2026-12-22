@@ -81,4 +81,4 @@ jobs:
           $tag = "${{ github.ref_name }}"
           $ghArgs = @($tag) + (Get-ChildItem dist -File).FullName + @('--title', "Periscope ${{ steps.version.outputs.version }}", '--generate-notes', '--verify-tag')
           if ($tag -match '-') { $ghArgs += '--prerelease' }
-          gh release create @args
+          gh release create @ghArgs
