@@ -4,6 +4,16 @@ All notable changes to Periscope are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-22
+
+### Fixed
+
+- Release workflow: publishing no longer fails on regular (non pre-release) tags.
+
+### Changed
+
+- Website moved to https://surikata3k.com/periscope/.
+
 ## [0.1.0] - 2026-12-22
 
 First release.
@@ -23,4 +33,5 @@ First release.
 - Update check against GitHub Releases, with a notification. Installs only after you agree.
 - Per-user installer (no administrator prompt).
 
+[0.1.1]: https://github.com/surikata3k/periscope/releases/tag/v0.1.1
 [0.1.0]: https://github.com/surikata3k/periscope/releases/tag/v0.1.0
