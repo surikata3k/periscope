@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Periscope · Network tools in your Windows tray</title>
+  <meta name="description" content="Periscope is a free, open-source network toolkit for Windows. Ping, traceroute, DNS lookup, port check, active connections and Wi-Fi details, one click from the clock.">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <meta property="og:title" content="Periscope · Network tools in your Windows tray">
+  <meta property="og:description" content="Ping, traceroute, DNS, port check, connections and Wi-Fi. Free and open source.">
+  <meta property="og:image" content="https://surikata3k.github.io/periscope/assets/icon-256.png">
+  <meta name="theme-color" content="#0e1116">
+  <style>
+    :root {
+      --bg: #0e1116; --bg-raised: #151a21; --bg-sunken: #0a0d11; --line: #242b35; --line-strong: #323b47;
+      --text: #e6e9ee; --dim: #9aa4b2; --faint: #677182;
+      --accent: #e0a85a; --accent-strong: #f0bd74; --accent-ink: #1a1207; --accent-soft: rgba(224,168,90,.12);
+      --ok: #5cc98a; --bad: #ef6b6b;
+      --mono: "Cascadia Code", Consolas, ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-strong); text-decoration: underline; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    nav { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 18px; color: var(--text); }
+    .brand:hover { text-decoration: none; color: var(--text); }
+    .brand img { width: 32px; height: 32px; }
+    nav ul { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; font-size: 15px; }
+    nav ul a { color: var(--dim); }
+    nav ul a:hover { color: var(--text); text-decoration: none; }
+
+    /* Hero */
+    .hero { display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: center; padding-top: 64px; padding-bottom: 96px; }
+    .eyebrow { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+    h1 { font-size: clamp(38px, 5vw, 56px); line-height: 1.06; letter-spacing: -.025em; margin: 0 0 20px; font-weight: 700; }
+    h1 em { font-style: normal; color: var(--accent); }
+    .lede { font-size: 19px; color: var(--dim); margin: 0 0 32px; max-width: 30em; }
+    .cta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 10px; height: 50px; padding: 0 24px; border-radius: 10px; font-weight: 600; font-size: 16px; border: 1px solid var(--line-strong); color: var(--text); background: var(--bg-raised); }
+    .btn:hover { text-decoration: none; color: var(--text); border-color: var(--faint); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); }
+    .btn svg { width: 20px; height: 20px; }
+    .meta { margin-top: 14px; font-size: 14px; color: var(--faint); }
+
+    /* App mock */
+    .window { border-radius: 12px; border: 1px solid var(--line-strong); background: var(--bg); box-shadow: 0 40px 80px -20px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.02); overflow: hidden; font-size: 12px; }
+    .titlebar { height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #f3f3f3; color: #222; font-size: 12px; }
+    .titlebar img { width: 14px; height: 14px; }
+    .titlebar span:last-child { margin-left: auto; letter-spacing: 14px; color: #555; }
+    .app { display: grid; grid-template-columns: 150px 1fr; height: 390px; }
+    .side { background: var(--bg-sunken); border-right: 1px solid var(--line); padding: 14px 8px; }
+    .side .b { display: flex; gap: 8px; align-items: center; padding: 0 6px 14px; font-weight: 650; font-size: 13px; }
+    .side .b img { width: 22px; height: 22px; }
+    .side div.i { padding: 6px 10px; border-radius: 6px; color: var(--dim); }
+    .side div.i.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .main { padding: 18px 20px; }
+    .main h3 { margin: 0 0 12px; font-size: 17px; }
+    .row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .input { flex: 1; height: 30px; border: 1px solid var(--line-strong); background: var(--bg-sunken); border-radius: 6px; padding: 0 10px; display: flex; align-items: center; font-family: var(--mono); }
+    .mini-btn { height: 30px; padding: 0 12px; border-radius: 6px; background: transparent; border: 1px solid rgba(239,107,107,.5); color: var(--bad); display: flex; align-items: center; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    .stat { background: var(--bg-raised); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+    .stat small { display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); font-weight: 600; }
+    .stat b { font-size: 15px; font-weight: 500; }
+    .chart { background: var(--bg-raised); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+    .chart small { font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); font-weight: 600; }
+    .chart svg { display: block; width: 100%; height: 150px; }
+
+    /* Tray strip */
+    .tray { display: flex; justify-content: flex-end; align-items: center; gap: 14px; margin-top: 18px; padding: 10px 16px; background: #1b1f26; border: 1px solid var(--line); border-radius: 10px; font-size: 12px; color: var(--dim); }
+    .tray .icons { display: flex; gap: 12px; align-items: center; }
+    .tray .icons span { width: 16px; height: 16px; border-radius: 3px; background: #3a414c; display: inline-block; }
+    .tray .icons img { width: 18px; height: 18px; outline: 2px solid var(--accent-soft); outline-offset: 3px; border-radius: 3px; }
+    .tray .clock { text-align: right; line-height: 1.3; color: var(--text); }
+
+    /* Sections */
+    section { padding: 88px 0; border-top: 1px solid var(--line); }
+    h2 { font-size: clamp(28px, 3.4vw, 38px); letter-spacing: -.02em; line-height: 1.15; margin: 0 0 14px; }
+    .section-lede { color: var(--dim); font-size: 18px; max-width: 36em; margin: 0 0 44px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { background: var(--bg-raised); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+    .card svg { width: 26px; height: 26px; color: var(--accent); margin-bottom: 14px; }
+    .card h3 { margin: 0 0 6px; font-size: 17px; }
+    .card p { margin: 0; color: var(--dim); font-size: 15px; }
+    .card.wide { grid-column: span 2; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+    .list { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+    .list li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; }
+    .list li svg { width: 22px; height: 22px; color: var(--ok); margin-top: 2px; }
+    .list strong { display: block; }
+    .list span { color: var(--dim); font-size: 15px; }
+    ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+    ol.steps li { counter-increment: s; display: grid; grid-template-columns: 36px 1fr; gap: 12px; color: var(--dim); }
+    ol.steps li::before { content: counter(s); width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; display: grid; place-items: center; font-size: 14px; }
+    ol.steps strong { color: var(--text); }
+    code { font-family: var(--mono); font-size: .9em; background: var(--bg-raised); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; }
+    details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+    details summary { cursor: pointer; font-weight: 600; font-size: 17px; list-style: none; display: flex; justify-content: space-between; }
+    details summary::after { content: "+"; color: var(--accent); font-weight: 400; font-size: 22px; line-height: 1; }
+    details[open] summary::after { content: "–"; }
+    details p { color: var(--dim); margin: 10px 0 0; }
+    .final { text-align: center; }
+    .final .cta { justify-content: center; }
+    footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--faint); font-size: 14px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    footer a { color: var(--dim); }
+
+    @media (max-width: 900px) {
+      .hero, .split { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr 1fr; }
+      .card.wide { grid-column: auto; }
+      nav ul { display: none; }
+    }
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+      .app { grid-template-columns: 1fr; }
+      .side { display: none; }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .pulse { animation: pulse 1.4s infinite; }
+      @keyframes pulse { 50% { opacity: .35; } }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <nav aria-label="Main">
+      <a class="brand" href="./"><img src="assets/icon.svg" alt=""> Periscope</a>
+      <ul>
+        <li><a href="#tools">Tools</a></li>
+        <li><a href="#tray">How it works</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="https://github.com/surikata3k/periscope">GitHub</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div>
+        <span class="eyebrow">Free network toolkit for Windows</span>
+        <h1>Your network, <em>one click</em> from the clock.</h1>
+        <p class="lede">Periscope waits quietly in the system tray. Click it to ping a server, trace a route, look up DNS, check a port or see which program is using your connection.</p>
+        <div class="cta">
+          <a class="btn primary download" href="https://github.com/surikata3k/periscope/releases/latest/download/Periscope-Setup.exe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            Download for Windows
+          </a>
+          <a class="btn" href="https://github.com/surikata3k/periscope">View source</a>
+        </div>
+        <p class="meta"><span class="version-label">Latest version</span> · Windows 10 and 11 · 64-bit · GPL-3.0</p>
+      </div>
+
+      <div aria-hidden="true">
+        <div class="window">
+          <div class="titlebar"><img src="assets/icon.svg" alt=""><span>Periscope</span><span>–☐✕</span></div>
+          <div class="app">
+            <div class="side">
+              <div class="b"><img src="assets/icon.svg" alt="">Periscope</div>
+              <div class="i">Overview</div>
+              <div class="i on">Ping</div>
+              <div class="i">Traceroute</div>
+              <div class="i">DNS lookup</div>
+              <div class="i">Port check</div>
+              <div class="i">Connections</div>
+              <div class="i">Wi-Fi</div>
+            </div>
+            <div class="main">
+              <h3>Ping</h3>
+              <div class="row"><div class="input">example.com</div><div class="mini-btn">■ Stop</div></div>
+              <div class="stats">
+                <div class="stat"><small>Last</small><b>14 ms</b></div>
+                <div class="stat"><small>Average</small><b>16 ms</b></div>
+                <div class="stat"><small>Jitter</small><b>2.1 ms</b></div>
+                <div class="stat"><small>Loss</small><b>0%</b></div>
+              </div>
+              <div class="chart">
+                <small>Latency · 93.184.215.14 &nbsp;<span class="pulse" style="color:var(--ok)">● Live</span></small>
+                <svg viewBox="0 0 400 150" preserveAspectRatio="none">
+                  <line x1="0" x2="400" y1="40" y2="40" stroke="#242b35"/>
+                  <line x1="0" x2="400" y1="80" y2="80" stroke="#242b35"/>
+                  <line x1="0" x2="400" y1="120" y2="120" stroke="#242b35"/>
+                  <line x1="262" x2="262" y1="6" y2="144" stroke="#ef6b6b" stroke-width="2" opacity=".55"/>
+                  <polyline fill="none" stroke="#e0a85a" stroke-width="2" stroke-linejoin="round"
+                    points="4,92 18,88 32,95 46,84 60,90 74,70 88,86 102,93 116,89 130,91 144,80 158,87 172,94 186,90 200,58 214,82 228,88 242,92 256,86 270,90 284,93 298,85 312,88 326,96 340,90 354,84 368,89 382,92 396,88"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tray">
+          <div class="icons"><span></span><span></span><img src="assets/icon-256.png" alt=""><span></span></div>
+          <div class="clock">10:42<br>22/12/2026</div>
+        </div>
+      </div>
+    </div>
+
+    <section id="tools">
+      <div class="wrap">
+        <h2>Seven tools, no command line.</h2>
+        <p class="section-lede">Everything you'd normally piece together from <code>ping</code>, <code>tracert</code>, <code>nslookup</code> and <code>netstat</code>, in one clear window.</p>
+        <div class="grid">
+          <article class="card wide">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+            <h3>Overview</h3>
+            <p>Local and public IP, gateway, DNS servers and every network adapter, each with a copy button.</p>
+          </article>
+          <article class="card">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+            <h3>Ping</h3>
+            <p>A live latency graph with average, jitter and packet loss. No administrator rights needed.</p>
+          </article>
+          <article class="card">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h4a3 3 0 0 0 3-3V9a3 3 0 0 1 3-3"/></svg>
+            <h3>Traceroute</h3>
+            <p>Every router between you and a server, with names and timings, filled in as it goes.</p>
+          </article>
+          <article class="card">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+            <h3>DNS lookup</h3>
+            <p>A, AAAA, MX, TXT, NS, SOA, CAA and more, against your DNS or Cloudflare, Google and Quad9. Reverse lookups too.</p>
+          </article>
+          <article class="card">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M8 10v4M12 10v4M16 10v4"/></svg>
+            <h3>Port check</h3>
+            <p>See whether a server accepts connections on a port or range, with presets for web, mail, remote access and databases.</p>
+          </article>
+          <article class="card">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10l-3-3M17 17H7l3 3"/></svg>
+            <h3>Connections</h3>
+            <p>Which program is listening on which port, and who it's talking to. Filter, refresh live, or end a process.</p>
+          </article>
+          <article class="card wide">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg>
+            <h3>Wi-Fi</h3>
+            <p>Signal strength in % and dBm, channel, band, Wi-Fi standard, link speed and security, plus every network nearby.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="tray">
+      <div class="wrap split">
+        <div>
+          <h2>Out of the way until you need it.</h2>
+          <p class="section-lede">Periscope isn't another window in your taskbar. It lives next to the clock.</p>
+        </div>
+        <ul class="list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+            <div><strong>Close or minimise, it stays in the tray</strong><span>Click the tray icon to bring it back. Right-click for quick actions such as copying your IP.</span></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+            <div><strong>Starts with Windows</strong><span>It opens quietly in the tray when you sign in. Turn it off in Settings or the tray menu.</span></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+            <div><strong>Updates itself, with your permission</strong><span>When a new version is out you get a notification and the release notes. It installs only when you click Install.</span></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+            <div><strong>Small and private</strong><span>A single 14 MB app with no account and no tracking. It installs for your user only and doesn't need administrator rights.</span></div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="wrap split">
+        <div>
+          <h2>Install in a minute.</h2>
+          <p class="section-lede">Periscope needs Windows 10 or 11 (64-bit). The installer adds Microsoft WebView2 if your PC doesn't have it yet.</p>
+        </div>
+        <ol class="steps">
+          <li><div><strong>Download</strong> <a class="download" href="https://github.com/surikata3k/periscope/releases/latest/download/Periscope-Setup.exe">Periscope-Setup.exe</a>.</div></li>
+          <li><div><strong>Run it.</strong> Periscope isn't code-signed yet, so Windows SmartScreen may warn you. Choose <em>More info</em>, then <em>Run anyway</em>.</div></li>
+          <li><div><strong>Look for the icon next to the clock.</strong> If you don't see it, click the <code>^</code> arrow in the taskbar to show hidden icons, and drag Periscope next to the clock.</div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap">
+        <h2>Questions</h2>
+        <details>
+          <summary>Is Periscope free?</summary>
+          <p>Yes. It's free software under the GNU General Public License v3. You can read, change and share the <a href="https://github.com/surikata3k/periscope">source code</a>.</p>
+        </details>
+        <details>
+          <summary>Does it send my data anywhere?</summary>
+          <p>Only two requests leave your computer by itself: one to <code>api.ipify.org</code> to show your public IP, and one to GitHub to check for updates (you can turn that off). Everything else happens only when you run a tool, and goes only to the host you entered.</p>
+        </details>
+        <details>
+          <summary>Why does the Wi-Fi page ask for location access?</summary>
+          <p>Recent versions of Windows 11 treat Wi-Fi network names as location data. Turn on Location services and <em>Let desktop apps access your location</em> in Settings → Privacy &amp; security → Location to see them.</p>
+        </details>
+        <details>
+          <summary>How do I quit it completely?</summary>
+          <p>Right-click the tray icon and choose <em>Quit Periscope</em>. To stop it starting with Windows, turn off <em>Start with Windows</em> in the same menu.</p>
+        </details>
+        <details>
+          <summary>How do I uninstall it?</summary>
+          <p>Open Settings → Apps → Installed apps, find Periscope and choose Uninstall. Its settings and start-up entry are removed too.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="final">
+      <div class="wrap">
+        <h2>Keep a lookout on your network.</h2>
+        <p class="section-lede" style="margin-left:auto;margin-right:auto">Free, open source and out of your way.</p>
+        <div class="cta">
+          <a class="btn primary download" href="https://github.com/surikata3k/periscope/releases/latest/download/Periscope-Setup.exe">Download for Windows</a>
+          <a class="btn" href="https://github.com/surikata3k/periscope/releases">All releases</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 surikata3k · Periscope is licensed under the <a href="https://github.com/surikata3k/periscope/blob/main/LICENSE">GPL-3.0</a></span>
+      <span><a href="https://github.com/surikata3k/periscope/issues">Report a problem</a> · <a href="https://github.com/surikata3k/periscope/releases">Release notes</a></span>
+    </div>
+  </footer>
+
+  <script>
+    // Show the latest version number next to the download button.
+    fetch('https://api.github.com/repos/surikata3k/periscope/releases/latest')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((rel) => {
+        if (!rel || !rel.tag_name) return;
+        document.querySelectorAll('.version-label').forEach((el) => (el.textContent = 'Version ' + rel.tag_name.replace(/^v/, '')));
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

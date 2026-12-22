@@ -1,0 +1,13 @@
+# Build output
+.task
+.wails
+bin
+dist
+*.syso
+frontend/dist
+frontend/bindings
+build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
+
+# Dependencies
+frontend/node_modules
+scripts/node_modules
