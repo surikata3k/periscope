@@ -4,6 +4,12 @@ All notable changes to Periscope are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- The previous version's executable (`periscope.exe.old.*`) is deleted on the next start after an update instead of staying in the install folder.
+
 ## [0.1.1] - 2026-12-22
 
 ### Fixed

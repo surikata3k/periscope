@@ -136,9 +136,11 @@ func main() {
 
 	updates.attach(app, tray, window)
 
-	// The first run turns on "Start with Windows" by default.
+	// The first run turns on "Start with Windows" by default, and every start
+	// clears the executable an update left behind.
 	app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
 		settings.applyFirstRun(app)
+		scheduleOldBinaryCleanup()
 	})
 
 	if err := app.Run(); err != nil {
