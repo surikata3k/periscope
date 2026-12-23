@@ -11,3 +11,6 @@ build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
 # Dependencies
 frontend/node_modules
 scripts/node_modules
+
+# go build ./... output
+/periscope.exe
